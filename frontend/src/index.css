@@ -88,7 +88,7 @@ input[type='number'] {
   appearance: textfield;
 }
 
-/* the red Calculate button: only the submit button, not every button */
+/* the red main button: only submit buttons, not every button */
 button[type='submit'] {
   margin-top: 4px;
   padding: 14px;
@@ -104,6 +104,19 @@ button[type='submit'] {
 
 button[type='submit']:hover { box-shadow: 0 8px 24px rgba(200, 16, 46, 0.45); }
 button[type='submit']:active { transform: scale(0.98); }
+
+/* the main button while a request is running */
+button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  box-shadow: none;
+}
+
+/* keyboard users get a clear outline */
+button:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
 
 /* custom option groups */
 .field { display: grid; gap: 6px; }
@@ -149,6 +162,7 @@ button[type='submit']:active { transform: scale(0.98); }
   border-radius: 12px;
 }
 
+/* results */
 .results {
   margin-top: 24px;
   display: grid;
@@ -177,37 +191,129 @@ button[type='submit']:active { transform: scale(0.98); }
 .highlight .stat-value { font-size: 2.6rem; color: var(--accent-2); }
 .stat-note { font-size: 0.8rem; color: var(--muted); }
 
-/* BMI category badge */
+/* BMI card + category highlight */
+.bmi-card {
+  --tone: 255, 255, 255;
+  border-top: 3px solid rgb(var(--tone));
+  background: linear-gradient(180deg, rgba(var(--tone), 0.12), var(--glass) 70%);
+}
+
+.bmi-card.normal { --tone: 60, 200, 120; }
+.bmi-card.underweight,
+.bmi-card.overweight { --tone: 255, 170, 0; }
+.bmi-card.obese { --tone: 255, 80, 80; }
+
 .badge {
   justify-self: center;
-  padding: 4px 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 16px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(var(--tone));
+  background: rgba(var(--tone), 0.15);
+  border: 1px solid rgba(var(--tone), 0.5);
   border-radius: 999px;
+  box-shadow: 0 0 18px rgba(var(--tone), 0.35);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--tone));
+  box-shadow: 0 0 8px rgb(var(--tone));
+}
+
+/* ---------- auth screen ---------- */
+.auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 24px;
+  background: var(--glass);
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  animation: rise 0.5s ease both;
 }
 
-.badge.normal {
-  color: #7ee2a8;
-  background: rgba(60, 200, 120, 0.12);
-  border-color: rgba(60, 200, 120, 0.35);
+.auth-card .subtitle { margin-bottom: 28px; }
+
+/* text-style button, used for "Sign up" / "Log in" switching */
+button.link {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--muted);
+  cursor: pointer;
+  background: none;
+  border: none;
+  transition: color 0.2s;
 }
 
-.badge.underweight,
-.badge.overweight {
-  color: #ffc46b;
-  background: rgba(255, 170, 0, 0.12);
-  border-color: rgba(255, 170, 0, 0.35);
+button.link:hover { color: var(--accent-2); }
+
+/* ---------- welcome screen ---------- */
+.welcome {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  animation: fade-in 0.4s ease both;
 }
 
-.badge.obese {
-  color: #ff8a8a;
-  background: rgba(255, 80, 80, 0.12);
-  border-color: rgba(255, 80, 80, 0.35);
+.welcome-title {
+  font-size: clamp(2.5rem, 10vw, 4.5rem);
+  animation: pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+.welcome-sub {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--muted);
+  animation: fade-in 0.8s ease 0.4s both;
+}
+
+/* ---------- animations ---------- */
 @keyframes rise {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+/* respect people who turn animations off in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }

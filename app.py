@@ -7,8 +7,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from database import get_db
-from schemas import UserCreate,UserResponse,CaloriesResponse,CaloriesRequest
-from security import hash_password, verify_password
+from schemas import UserCreate,UserResponse,CaloriesResponse,CaloriesRequest,UserLogin,TokenResponse
+from security import hash_password, verify_password, create_access_token, decode_access_token
 
 
 
@@ -59,6 +59,17 @@ def register_user(request:UserCreate, db:Session = Depends(get_db)):
 
     db.refresh(create_user)
     return create_user
+
+
+@app.post("/login",response_model=TokenResponse, status_code=200)
+def login_user(request:UserLogin, db:Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == request.email.lower()).first()
+    if not user or not verify_password(request.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    access_token = create_access_token(str(user.id))
+    return TokenResponse(access_token=access_token, token_type="bearer")
+
 
 
 @app.post("/calculate_calories",response_model=CaloriesResponse, status_code=200)

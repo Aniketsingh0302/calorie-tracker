@@ -35,3 +35,14 @@ class UserResponse(BaseModel):
     email:EmailStr
 
     model_config = ConfigDict(from_attributes = True)
+
+##LOGIN SCHEMA
+
+class UserLogin(BaseModel):
+    email:EmailStr
+    password:str = Field(min_length = 1, max_length = 100)
+
+class TokenResponse(BaseModel):
+    access_token:str
+    token_type:str = "bearer"
+
