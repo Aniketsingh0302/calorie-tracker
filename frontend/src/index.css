@@ -88,9 +88,9 @@ input[type='number'] {
   appearance: textfield;
 }
 
-/* the red main button: only submit buttons, not every button */
-button[type='submit'] {
-  margin-top: 4px;
+/* the red main buttons: submit buttons and .primary */
+button[type='submit'],
+button.primary {
   padding: 14px;
   font-size: 1rem;
   font-weight: 600;
@@ -102,8 +102,20 @@ button[type='submit'] {
   transition: transform 0.15s, box-shadow 0.2s;
 }
 
-button[type='submit']:hover { box-shadow: 0 8px 24px rgba(200, 16, 46, 0.45); }
-button[type='submit']:active { transform: scale(0.98); }
+button[type='submit'] { margin-top: 4px; }
+
+button.primary {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  font-family: inherit;
+}
+
+button[type='submit']:hover,
+button.primary:hover { box-shadow: 0 8px 24px rgba(200, 16, 46, 0.45); }
+
+button[type='submit']:active,
+button.primary:active { transform: scale(0.98); }
 
 /* the main button while a request is running */
 button[type='submit']:disabled {
@@ -229,7 +241,7 @@ button:focus-visible {
   box-shadow: 0 0 8px rgb(var(--tone));
 }
 
-/* ---------- auth screen ---------- */
+/* ---------- auth screen (also used by the home page) ---------- */
 .auth {
   min-height: 100vh;
   min-height: 100dvh;
@@ -252,9 +264,10 @@ button:focus-visible {
   animation: rise 0.5s ease both;
 }
 
+.auth-card h1 { overflow-wrap: anywhere; }
 .auth-card .subtitle { margin-bottom: 28px; }
 
-/* text-style button, used for "Sign up" / "Log in" switching */
+/* text-style button, used for "Sign up" / "Log in" / "Log out" */
 button.link {
   display: block;
   width: 100%;
@@ -270,6 +283,53 @@ button.link {
 }
 
 button.link:hover { color: var(--accent-2); }
+
+/* ---------- home page ---------- */
+.profile {
+  margin: 0 0 24px;
+  padding: 4px 16px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-row:last-child { border-bottom: none; }
+
+.profile dt { font-size: 0.85rem; color: var(--muted); }
+
+.profile dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.quote {
+  min-height: 5.5rem;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 16px 18px;
+  background: rgba(200, 16, 46, 0.08);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  animation: fade-in 0.8s ease both;
+}
+
+.quote p {
+  margin: 0;
+  font-style: italic;
+  line-height: 1.5;
+}
 
 /* ---------- welcome screen ---------- */
 .welcome {
