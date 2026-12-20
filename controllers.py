@@ -1,3 +1,14 @@
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+import uuid
+from fastapi import Depends, HTTPException
+from sqlalchemy.orm import Session
+from models import User
+from security import decode_access_token
+from database import get_db
+
+bearer_scheme = HTTPBearer()
+
+
 class Controllers:
 
     @staticmethod
@@ -68,6 +79,21 @@ class Controllers:
         tdee = bmr*Controllers.ACTIVITY_MULTIPLIER[activity_number]
         return tdee + Controllers.ACTIVITY_GOAL[goal]
 
-a = Controllers.calculate_calories(2000,"CUT",0)
-print (a)
+    @staticmethod
+    def get_current_user(credentials:HTTPAuthorizationCredentials = Depends(bearer_scheme),db:Session = Depends(get_db)) -> User:
+        token = credentials.credentials
+        user_id_str = decode_access_token(token)
+        if not user_id_str:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        try:
+            user_id = uuid.UUID(user_id_str)
+        except ValueError:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        user = db.get(User,user_id)
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        return user
+
+
+
     

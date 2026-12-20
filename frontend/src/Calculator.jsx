@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import OptionGroup from './OptionGroup'
 
+const API = 'http://127.0.0.1:8000'
+
 const SEX_OPTIONS = [
   { value: 'MALE', label: 'Male' },
   { value: 'FEMALE', label: 'Female' },
@@ -19,7 +21,7 @@ const ACTIVITY_OPTIONS = [
   { value: 'Proper Workout(4-6 days)', label: 'Very active', hint: '4-6 workouts a week' },
 ]
 
-function Calculator() {
+function Calculator({ token, onBack }) {
   const [weight, setWeight] = useState('')
   const [height, setHeight] = useState('')
   const [age, setAge] = useState('')
@@ -28,11 +30,13 @@ function Calculator() {
   const [activity, setActivity] = useState('No Activity')
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
     setResult(null)
+    setLoading(true)
 
     const payload = {
       weight: Number(weight),
@@ -44,11 +48,19 @@ function Calculator() {
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/calculate_calories', {
+      const response = await fetch(`${API}/calculate_calories`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(payload),
       })
+
+      if (response.status === 401) {
+        setError('Your session has expired. Tap Back to log in again.')
+        return
+      }
 
       if (!response.ok) {
         setError('Please check your inputs and try again.')
@@ -56,15 +68,17 @@ function Calculator() {
       }
 
       setResult(await response.json())
-    } catch (err) {
+    } catch {
       setError('Could not reach the server. Is the backend running?')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
     <div className="app">
       <main className="card">
-        <h1>Calorie Calculator</h1>
+        <h1>Your details</h1>
         <p className="subtitle">Get your BMI and daily calorie target.</p>
 
         <form onSubmit={handleSubmit}>
@@ -92,7 +106,9 @@ function Calculator() {
           <OptionGroup label="Activity level" options={ACTIVITY_OPTIONS}
             value={activity} onChange={setActivity} layout="stack" />
 
-          <button type="submit">Calculate</button>
+          <button type="submit" disabled={loading}>
+            {loading ? 'Calculating…' : 'Calculate'}
+          </button>
         </form>
 
         {error && <p className="error">{error}</p>}
@@ -121,6 +137,10 @@ function Calculator() {
             </div>
           </section>
         )}
+
+        <button type="button" className="link" onClick={onBack}>
+          Back to home
+        </button>
       </main>
     </div>
   )

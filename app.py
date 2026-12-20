@@ -70,10 +70,14 @@ def login_user(request:UserLogin, db:Session = Depends(get_db)):
     access_token = create_access_token(str(user.id))
     return TokenResponse(access_token=access_token, token_type="bearer")
 
+@app.get("/me",response_model=UserResponse, status_code=200)
+def get_current_user(user:User = Depends(Controllers.get_current_user)):
+    return user
+
 
 
 @app.post("/calculate_calories",response_model=CaloriesResponse, status_code=200)
-def get_calories(request:CaloriesRequest,db:Session = Depends(get_db)):
+def get_calories(request:CaloriesRequest,db:Session = Depends(get_db),user:User = Depends(Controllers.get_current_user)):
     try:
         bmi = Controllers.calculate_bmi(request.weight,request.height)
         bmr = Controllers.calculate_bmr(request.weight,request.height,request.age,request.sex)
@@ -82,15 +86,16 @@ def get_calories(request:CaloriesRequest,db:Session = Depends(get_db)):
         calories = Controllers.calculate_calories(bmr,request.goal.value,activity_number)
 
         health_record = HealthRecord(
+            user_id = user.id,
             weight_kg=request.weight,
             height_m=request.height,
             age=request.age,
             sex=request.sex,
             goal=request.goal,
             activity=request.activity,
-            bmi=bmi,
-            bmr=bmr,
-            calories=calories,
+            bmi=round(bmi,2),
+            bmr=round(bmr,2),
+            calories=round(calories,2),
             category=category
         )
         db.add(health_record)
@@ -102,5 +107,6 @@ def get_calories(request:CaloriesRequest,db:Session = Depends(get_db)):
         
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    db.refresh(health_record)
     return health_record
    
