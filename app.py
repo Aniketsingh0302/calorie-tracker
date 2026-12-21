@@ -109,4 +109,42 @@ def get_calories(request:CaloriesRequest,db:Session = Depends(get_db),user:User 
         raise HTTPException(status_code=400, detail=str(e))
     db.refresh(health_record)
     return health_record
-   
+
+
+@app.get("/health_records", response_model=CaloriesResponse, status_code=200)
+def get_health_records(user:User = Depends(Controllers.get_current_user), db:Session = Depends(get_db)):
+    health_records = Controllers.get_health_records(user, db)
+    if health_records is None:
+        raise HTTPException(status_code = 404, details = "No health records found for the user {user.id}")
+    return health_records
+
+@app.put("/update_health_records", response_model=CaloriesResponse, status_code=200)
+def update_health_records(request:CaloriesRequest, user:User = Depends(Controllers.get_current_user),db:Session = Depends(get_db)):
+    health_records = Controllers.get_health_records(user,db)
+    if health_records is None:
+        raise HTTPException(status_code = 404, detail = "No health records found for the user {user.id}")
+    try:
+        bmi = Controllers.calculate_bmi(request.weight, request.height)
+        bmr = Controllers.calculate_bmr(request.weight, request.height, request.age, request.sex)
+        category = Controllers.judge_bmi(bmi)
+        activity_number = Controllers.record_activityType(request.activity)
+        calories = Controllers.calculate_calories(bmr, request.goal.value, activity_number)
+    except ValueError as e:
+        raise HTTPException(status_code = 400 , detail = str(e))
+    health_records.weight_kg = request.weight
+    health_records.height_m = request.height
+    health_records.age = request.age
+    health_records.sex = request.sex
+    health_records.goal = request.goal
+    health_records.activity = request.activity
+    health_records.bmi = round(bmi, 2)
+    health_records.bmr = round(bmr, 2)
+    health_records.calories = round(calories, 2)
+    health_records.category = category
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code = 400, detail = "Error updating health health_records")
+    db.refresh(health_records)
+    return health_records

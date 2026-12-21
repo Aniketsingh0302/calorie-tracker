@@ -215,6 +215,13 @@ button:focus-visible {
 .bmi-card.overweight { --tone: 255, 170, 0; }
 .bmi-card.obese { --tone: 255, 80, 80; }
 
+/* one-time attention pulse for underweight / overweight, plays when the card appears */
+.bmi-card.attention {
+  animation:
+    rise 0.5s ease 0.1s both,
+    attention 1.8s ease-out 0.8s 1 forwards;
+}
+
 .badge {
   justify-self: center;
   display: inline-flex;
@@ -266,6 +273,7 @@ button:focus-visible {
 
 .auth-card h1 { overflow-wrap: anywhere; }
 .auth-card .subtitle { margin-bottom: 28px; }
+.auth-card .results { margin: 0 0 24px; }
 
 /* text-style button, used for "Sign up" / "Log in" / "Log out" */
 button.link {
@@ -371,6 +379,14 @@ button.link:hover { color: var(--accent-2); }
 @keyframes pop {
   from { opacity: 0; transform: translateY(8px) scale(0.92); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes attention {
+  0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(var(--tone), 0.6); }
+  25%  { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(var(--tone), 0); }
+  50%  { transform: scale(1);    box-shadow: 0 0 0 0 rgba(var(--tone), 0.6); }
+  75%  { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(var(--tone), 0); }
+  100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(var(--tone), 0); }
 }
 
 /* respect people who turn animations off in their system settings */

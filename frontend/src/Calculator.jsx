@@ -21,13 +21,20 @@ const ACTIVITY_OPTIONS = [
   { value: 'Proper Workout(4-6 days)', label: 'Very active', hint: '4-6 workouts a week' },
 ]
 
-function Calculator({ token, onBack }) {
-  const [weight, setWeight] = useState('')
-  const [height, setHeight] = useState('')
-  const [age, setAge] = useState('')
-  const [sex, setSex] = useState('MALE')
-  const [goal, setGoal] = useState('MAINTAIN')
-  const [activity, setActivity] = useState('No Activity')
+function Calculator({ token, existing, onBack }) {
+  const [weight, setWeight] = useState(() =>
+    existing ? String(existing.weight_kg) : ''
+  )
+  const [height, setHeight] = useState(() =>
+    existing ? String(Math.round(existing.height_m * 1000) / 10) : ''
+  )
+  const [age, setAge] = useState(() => (existing ? String(existing.age) : ''))
+  const [sex, setSex] = useState(existing ? existing.sex : 'MALE')
+  const [goal, setGoal] = useState(existing ? existing.goal : 'MAINTAIN')
+  const [activity, setActivity] = useState(
+    existing ? existing.activity : 'No Activity'
+  )
+  const [isUpdate, setIsUpdate] = useState(Boolean(existing))
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -47,9 +54,13 @@ function Calculator({ token, onBack }) {
       activity,
     }
 
+    const url = isUpdate
+      ? `${API}/update_health_records`
+      : `${API}/calculate_calories`
+
     try {
-      const response = await fetch(`${API}/calculate_calories`, {
-        method: 'POST',
+      const response = await fetch(url, {
+        method: isUpdate ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -62,12 +73,23 @@ function Calculator({ token, onBack }) {
         return
       }
 
+      if (response.status === 404) {
+        setError('No saved details found. Go back and add your details first.')
+        return
+      }
+
+      if (response.status === 409) {
+        setError('You already added your details. Go back and choose Update.')
+        return
+      }
+
       if (!response.ok) {
         setError('Please check your inputs and try again.')
         return
       }
 
       setResult(await response.json())
+      setIsUpdate(true)
     } catch {
       setError('Could not reach the server. Is the backend running?')
     } finally {
@@ -75,11 +97,17 @@ function Calculator({ token, onBack }) {
     }
   }
 
+  const submitLabel = isUpdate ? 'Update' : 'Calculate'
+
   return (
     <div className="app">
       <main className="card">
-        <h1>Your details</h1>
-        <p className="subtitle">Get your BMI and daily calorie target.</p>
+        <h1>{existing ? 'Update your details' : 'Your details'}</h1>
+        <p className="subtitle">
+          {existing
+            ? 'Change anything that is different and we will recalculate.'
+            : 'Get your BMI and daily calorie target.'}
+        </p>
 
         <form onSubmit={handleSubmit}>
           <div className="row">
@@ -107,7 +135,7 @@ function Calculator({ token, onBack }) {
             value={activity} onChange={setActivity} layout="stack" />
 
           <button type="submit" disabled={loading}>
-            {loading ? 'Calculating…' : 'Calculate'}
+            {loading ? 'Please wait…' : submitLabel}
           </button>
         </form>
 

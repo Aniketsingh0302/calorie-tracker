@@ -18,6 +18,9 @@ class CaloriesResponse(BaseModel):
     category: str
     calories: float
     bmr: float
+    sex: Sex
+    activity: ActivityType
+    goal: Goal
 
 
 ###Input and output for User creation

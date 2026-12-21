@@ -2,7 +2,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import uuid
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
-from models import User
+from models import User, HealthRecord
 from security import decode_access_token
 from database import get_db
 
@@ -93,6 +93,13 @@ class Controllers:
         if not user:
             raise HTTPException(status_code=401, detail="Invalid token")
         return user
+
+    @staticmethod
+    def get_health_records(user:User,db:Session) -> HealthRecord :
+        health_records = db.query(HealthRecord).filter(HealthRecord.user_id == user.id).first()
+
+        return health_records
+
 
 
 
