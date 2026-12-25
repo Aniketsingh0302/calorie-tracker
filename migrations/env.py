@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 # our project: the database URL and the models
-from config import Settings
+from config import settings
 from database import Base
 import models  # noqa: F401  (importing registers the tables on Base)
 
@@ -14,11 +14,10 @@ import models  # noqa: F401  (importing registers the tables on Base)
 # access to the values within the .ini file in use.
 config = context.config
 
-# use the URL from .env instead of the placeholder in alembic.ini
-config.set_main_option("sqlalchemy.url", Settings.database_url.replace("%", "%%"))
+# use the URL from the environment instead of the placeholder in alembic.ini
+config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
-# This line sets up loggers basically.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
