@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import OptionGroup from './OptionGroup'
-
-const API = 'http://127.0.0.1:8000'
+import { API } from './config'
 
 const SEX_OPTIONS = [
   { value: 'MALE', label: 'Male' },

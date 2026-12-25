@@ -1,6 +1,5 @@
 import { useState } from 'react'
-
-const API = 'http://127.0.0.1:8000'
+import { API } from './config'
 
 function readError(data) {
   if (typeof data.detail === 'string') return data.detail
