@@ -94,11 +94,9 @@ class Controllers:
             raise HTTPException(status_code=401, detail="Invalid token")
         return user
 
-@staticmethod
-def get_health_records(user: User, db: Session) -> HealthRecord | None:
-    return db.query(HealthRecord).filter(
-        HealthRecord.user_id == user.id
-    ).first()
+    @staticmethod
+    def get_health_records(user: User, db: Session) -> HealthRecord | None:
+        return db.query(HealthRecord).filter(HealthRecord.user_id == user.id).first()
 
 
 
