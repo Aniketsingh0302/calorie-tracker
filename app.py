@@ -110,10 +110,18 @@ def get_calories(request:CaloriesRequest,db:Session = Depends(get_db),user:User 
 
 
 @app.get("/health_records", response_model=CaloriesResponse, status_code=200)
-def get_health_records(user:User = Depends(Controllers.get_current_user), db:Session = Depends(get_db)):
+def get_health_records(
+    user: User = Depends(Controllers.get_current_user),
+    db: Session = Depends(get_db)
+):
     health_records = Controllers.get_health_records(user, db)
+
     if health_records is None:
-        raise HTTPException(status_code = 404, details = "No health records found for the user {user.id}")
+        raise HTTPException(
+            status_code=404,
+            detail=f"No health records found for the user {user.id}"
+        )
+
     return health_records
 
 @app.put("/update_health_records", response_model=CaloriesResponse, status_code=200)
