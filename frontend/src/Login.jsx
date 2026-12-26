@@ -19,6 +19,7 @@ async function post(path, body) {
 function Login({ onLogin }) {
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
+  const [nickname, setNickname] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -38,7 +39,13 @@ function Login({ onLogin }) {
 
     try {
       if (!isLogin) {
-        const created = await post('/register_user', { name, email, password })
+        const newUser = { name, email, password }
+        const trimmedNickname = nickname.trim()
+        if (trimmedNickname) {
+          newUser.nickname = trimmedNickname
+        }
+
+        const created = await post('/register_user', newUser)
         if (!created.ok) {
           setError(readError(created.data))
           return
@@ -71,17 +78,33 @@ function Login({ onLogin }) {
 
         <form onSubmit={handleSubmit}>
           {!isLogin && (
-            <label>
-              <span>Name</span>
-              <input
-                type="text"
-                autoComplete="name"
-                required
-                minLength={2}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
+            <>
+              <label>
+                <span>Name</span>
+                <input
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+
+              <label>
+                <span>Nickname (optional)</span>
+                <input
+                  type="text"
+                  autoComplete="nickname"
+                  minLength={2}
+                  maxLength={50}
+                  placeholder="What should we call you?"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                />
+              </label>
+            </>
           )}
 
           <label>
@@ -102,6 +125,7 @@ function Login({ onLogin }) {
               autoComplete={isLogin ? 'current-password' : 'new-password'}
               required
               minLength={isLogin ? 1 : 8}
+              maxLength={100}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />

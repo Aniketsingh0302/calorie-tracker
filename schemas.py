@@ -27,7 +27,7 @@ class CaloriesResponse(BaseModel):
 
 class UserCreate(BaseModel):
     name:str = Field(min_length = 2 , max_length = 100, description = "Full Name of the User")
-    nickname:str | None = Field(min_length = 2 ,max_length = 50, description = "What should we call you")
+    nickname: str | None = Field(default=None, min_length=2, max_length=50, description="What should we call you")
     email:EmailStr = Field(description = "Email of the User")
     password:str = Field(min_length = 8, max_length = 100, description = "Password of the User")
 
